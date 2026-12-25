@@ -10,9 +10,9 @@ An AI agent for handling return requests in a small online shop. Eligibility is 
 - Order access limited to the customer who owns the order
 - Streamlit chat page with an owner approval panel
 
-## Tested cases
 
-### Demo
+## Demo
+
 
 <img width="1568" height="716" alt="image" src="https://github.com/user-attachments/assets/b5c56f3b-b80c-4f0b-8dc0-0c9daeee36f7" />
 
