@@ -2,6 +2,10 @@ import re
 
 import ollama
 import psycopg
+import uuid
+
+from langchain.agents.middleware import after_model
+from langchain_core.messages import AIMessage
 from langchain.agents import create_agent
 from langchain.tools import ToolRuntime, tool
 from langchain_ollama import ChatOllama
@@ -13,6 +17,14 @@ from tools import check_return
 MAX_DISTANCE = 0.5
 HANDOVER = "I couldn't find this in our policies, so please contact the shop owner."
 
+@after_model
+def force_search(state, runtime):
+    """If the model answers without using any tool, search the policy anyway."""
+    last = state["messages"][-1]
+    if not last.tool_calls and not any(m.type == "tool" for m in state["messages"]):
+        call = {"name": "search_policy", "args": {}, "id": str(uuid.uuid4())}
+        return {"messages": [AIMessage(content="", tool_calls=[call], id=last.id)]}
+    
 
 def connect(password):
     return psycopg.connect(host="localhost", port=5433, dbname="retail_agent",
@@ -64,8 +76,10 @@ def build_agent(password, demo_order):
         return f"The owner {status} the return."
 
     return create_agent(
-        ChatOllama(model="qwen3:8b", temperature=0),
+        ChatOllama(model="qwen3:8b", temperature=0, num_predict=2048,
+                   client_kwargs={"timeout": 120}),
         tools=[search_policy, request_return],
+        middleware=[force_search],
         system_prompt="You are a shop support assistant. Always use a tool before answering. "
                       "Answer in one to three short sentences using only facts written in the "
                       "tool results. Do not add up or calculate times or prices. "
@@ -86,5 +100,6 @@ def read_result(result):
     if not any(m.name == "request_return" for m in tools):
         found = "\n".join(m.content for m in tools)
         titles = sorted(set(re.findall(r"^\[(.+?)\]", found, re.M)))
-        answer = f"{answer}\n\nSources: {', '.join(titles)}" if titles else HANDOVER
+        answer = (f"{answer}\n\nSources: {', '.join(titles)}"
+                  if titles and answer.strip() else HANDOVER)
     return None, answer
