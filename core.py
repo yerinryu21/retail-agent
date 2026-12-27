@@ -3,7 +3,9 @@ import re
 import ollama
 import psycopg
 import uuid
+import json
 
+from mcp_client import call_tool
 from langchain.agents.middleware import after_model
 from langchain_core.messages import AIMessage
 from langchain.agents import create_agent
@@ -56,24 +58,13 @@ def build_agent(password, demo_order):
     @tool(return_direct=True)
     def request_return(order_id: int, reason: str = "not given") -> str:
         """Request a return for the customer's order. The owner must approve it."""
-        eligible, message = check_return(conn, email, order_id)
-        if not eligible:
-            return message
-        item_id, quantity = conn.execute(
-            "SELECT id, quantity FROM order_items WHERE order_id = %s",
-            (order_id,)).fetchone()
-        existing = conn.execute(
-            "SELECT status FROM return_requests WHERE order_item_id = %s "
-            "AND status <> 'rejected'", (item_id,)).fetchone()
-        if existing:
-            return f"A return for this order already exists. Status: {existing[0]}."
-        answer = interrupt(f"Order {order_id}. {message} Reason: {reason}")
-        status = "approved" if answer == "y" else "rejected"
-        conn.execute(
-            "INSERT INTO return_requests (order_item_id, quantity, reason, status, "
-            "decided_at, decided_by) VALUES (%s, %s, %s, %s, now(), 'owner')",
-            (item_id, quantity, reason, status))
-        return f"The owner {status} the return."
+        info = json.loads(call_tool(password, "check_return_eligibility",
+                                    email=email, order_id=order_id))
+        if not info["eligible"]:
+            return info["message"]
+        answer = interrupt(f"Order {order_id}. {info['message']} Reason: {reason}")
+        return call_tool(password, "record_return", email=email, order_id=order_id,
+                         reason=reason, approved=answer == "y")
 
     return create_agent(
         ChatOllama(model="qwen3:8b", temperature=0, num_predict=2048,
