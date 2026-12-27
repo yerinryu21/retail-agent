@@ -13,8 +13,6 @@ A customer support agent for a small online shop. It answers policy questions wi
 
 ## Demo
 
-<img width="1568" height="716" alt="image" src="https://github.com/user-attachments/assets/b5c56f3b-b80c-4f0b-8dc0-0c9daeee36f7" /
-
 ![alt text](image.png)
 
 ![alt text](image-1.png)
