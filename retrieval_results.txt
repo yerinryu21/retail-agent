@@ -1,0 +1,17 @@
+PASS rank=2 best=0.361 What is the deadline for sending something back?
+PASS rank=1 best=0.283 Are socks returnable?
+PASS rank=1 best=0.370 Should the original packaging be kept?
+PASS rank=1 best=0.362 The item came broken. What now?
+PASS rank=1 best=0.278 Who checks my return request?
+PASS rank=1 best=0.378 Can a parcel still on the way be returned?
+PASS rank=1 best=0.273 When is my order dispatched?
+PASS rank=1 best=0.494 How many days in transit?
+PASS rank=1 best=0.414 How much is postage?
+PASS rank=2 best=0.296 Can I call off my order?
+PASS rank=1 best=0.300 How fast are refunds?
+PASS rank=1 best=0.359 Which account receives the refund?
+PASS rank=1 best=0.342 Can I trade it for a different size?
+PASS rank=1 best=0.344 It doesn't fit. Do I pay to post it back?
+
+Passed to the model: 14/14
+Ranked first: 12/14
